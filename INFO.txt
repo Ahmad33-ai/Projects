@@ -1,0 +1,905 @@
+====================================================================
+  YTube — Complete Project Information
+====================================================================
+
+Developer: Muhammad Ahmad
+Project:   YTube (YouTube Clone)
+Port:      3000
+
+====================================================================
+ 1. HOW TO RUN
+====================================================================
+
+  EASIEST WAY (one command):
+    ./start.sh
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # start.sh is the ONE-CLICK LAUNCHER script located in the root
+  # of the yt-fullstack folder. When you run this command from your
+  # terminal, it automatically:
+  #   1. Checks that Node.js is installed
+  #   2. Installs backend npm dependencies if needed
+  #   3. Creates a .env file with a placeholder YouTube API key
+  #   4. Downloads yt-dlp (the tool that actually downloads videos)
+  #   5. Kills any old server still running on port 3000
+  #   6. Starts the backend server
+  # This is the recommended way to start the app because it handles
+  # ALL the setup steps automatically. No manual configuration needed.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Or double-click:
+    Linux:   "Start YTube.desktop"
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # "Start YTube.desktop" is a Linux .desktop file (a shortcut).
+  # When you double-click it in your file manager, the system reads
+  # this file to know which command to run and which icon to show.
+  # It's basically a convenient launcher icon for people who prefer
+  # clicking rather than typing commands in a terminal.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    macOS:   "start.command"
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # "start.command" is a macOS shell script that does the same thing
+  # as start.sh. On macOS, files with the .command extension can be
+  # double-clicked in Finder to open a terminal and run the script.
+  # This gives macOS users the same one-click experience.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Or manually:
+    cd backend
+    npm install
+    node server.js
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # The MANUAL method is for advanced users or when the automated
+  # scripts don't work. Step by step:
+  #   1. "cd backend" — change directory to the backend folder
+  #      (all server code lives here)
+  #   2. "npm install" — download all Node.js dependencies listed
+  #      in package.json (express, axios, dotenv, etc.)
+  #   3. "node server.js" — run the actual server with Node.js
+  # You only need npm install ONCE (or when dependencies change).
+  # After that, just "cd backend && node server.js" to start.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Then open:  http://localhost:3000
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Once the server is running, you open your web browser and go to
+  # http://localhost:3000. "localhost" means your own computer, and
+  # "3000" is the port number the server is listening on. You should
+  # see the YTube home page with video cards, sidebar, and search.
+  # If nothing shows up, check the terminal for error messages.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================
+ 2. PROJECT STRUCTURE
+====================================================================
+
+  yt-fullstack/
+  ├── start.sh                 ← One-click start script
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # ROOT-LEVEL SHELL SCRIPT — the primary launcher.
+  # This is a bash script that automates the full startup process.
+  # It lives in the project root so it's easy to find and run.
+  # Contains all the logic for dependency checks, yt-dlp download,
+  # port cleanup, and server launch. See the file itself for the
+  # detailed line-by-line comments explaining each step.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ├── start.command            ← Double-click (macOS/Linux)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # macOS COMPATIBLE LAUNCHER — same logic as start.sh but with
+  # the .command extension so Finder treats it as a double-clickable
+  # terminal script. Useful for macOS users who don't want to use
+  # the terminal directly.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ├── Start YTube.desktop      ← Double-click (Linux)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # LINUX DESKTOP ENTRY — follows the freedesktop.org standard
+  # for application launchers. When double-clicked in GNOME, KDE,
+  # or other Linux desktop environments, it launches the app.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ├── RUN.txt                  ← Quick start instructions
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # SHORT VERSION of the instructions — a condensed "just tell me
+  # how to run it" file. Good for quick reference when you already
+  # know what the project does and just need the commands.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ├── INFO.txt                 ← This file
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # THE FILE YOU ARE READING RIGHT NOW — the comprehensive project
+  # documentation. Covers everything: how to run, project layout,
+  # features list, API endpoints, environment variables, deployment
+  # options, keyboard shortcuts, and troubleshooting tips.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ├── README.md                ← GitHub-style readme
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # MARKDOWN FORMATTED README — displayed automatically when you
+  # visit the project on GitHub. Contains the project description,
+  # features, setup instructions, and screenshots (if any).
+  # Optimized for readability on GitHub's website.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │
+  ├── backend/
+  │   ├── server.js            ← Express server (API + static files)
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   THE MAIN BACKEND FILE — an Express.js server that handles
+  #   ALL HTTP requests from the frontend. It serves static files
+  #   (HTML/CSS/JS from the frontend folder), provides REST API
+  #   endpoints (videos, search, likes, comments, downloads),
+  #   proxies requests to the YouTube Data API, and manages yt-dlp
+  #   processes for downloading videos. This is the brain of the
+  #   backend — see the file itself for exhaustive line-by-line
+  #   comments explaining every endpoint and middleware.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │   ├── db.js                ← Database (JSON file storage)
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   THE DATABASE MODULE — manages all persistent data using a
+  #   simple JSON file (db.json). Instead of a real database like
+  #   PostgreSQL or MongoDB, this uses flat file storage. Functions
+  #   include: loading/saving state, listing/searching videos,
+  #   toggling likes/dislikes/saves/subscribes, and managing
+  #   comments with voting. See the file for detailed comments on
+  #   each CRUD operation and the Fisher-Yates shuffle algorithm.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │   ├── db.json              ← Stored data
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   THE DATA FILE — a JSON file that acts as the "database".
+  #   Contains all videos, comments, likes, dislikes, saves, and
+  #   subscriptions. Automatically created by db.js if it doesn't
+  #   exist. Loaded into memory on server start and written back
+  #   to disk whenever data changes. You can open and read this
+  #   file directly — it's just plain text JSON.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │   ├── .env                 ← API keys (YOUTUBE_API_KEY)
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   ENVIRONMENT VARIABLES FILE — stores secrets like the YouTube
+  #   Data API key. Created automatically by start.sh if missing.
+  #   Loaded by dotenv in server.js. IMPORTANT: never commit this
+  #   file to Git — it's listed in .gitignore. The YouTube API key
+  #   is required for search and trending features to work.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │   ├── package.json         ← Dependencies
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   NODE.JS MANIFEST FILE — lists the project name, version,
+  #   and ALL npm dependencies needed by the backend. When you run
+  #   "npm install", npm reads this file and downloads every package
+  #   listed under "dependencies" into the node_modules folder.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │   ├── data/                ← Database files
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   DATA DIRECTORY — contains seed data and other data-related
+  #   files used by the database module to initialize the app
+  #   with sample content (videos, channels, etc.).
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │   ├── downloads/           ← Temporary download files
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   DOWNLOADS DIRECTORY — temporary storage for video files being
+  #   downloaded via yt-dlp. Files are streamed through here briefly
+  #   before being sent to the browser. Automatically cleaned up by
+  #   the server after downloads complete or fail.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │   └── node_modules/        ← Installed packages
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   NODE MODULES — where npm installs all third-party packages.
+  #   Contains express, axios, dotenv, and all their dependencies.
+  #   This folder is auto-generated by "npm install" and should
+  #   NOT be committed to Git (it's in .gitignore). If something
+  #   breaks, try deleting this folder and running npm install again.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  │
+  └── frontend/
+      ├── index.html           ← Main page (HTML structure)
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   THE HTML FILE — the skeleton of the entire web page.
+  #   Defines the STRUCTURE: top bar (logo, search, buttons),
+  #   sidebar (navigation links for different views), main content
+  #   area (with hidden sections for each view), modals (download
+  #   quality picker), and the video player layout. All the actual
+  #   content (video cards, search results, comments) is dynamically
+  #   inserted by JavaScript. See the file for exhaustive HTML
+  #   comments explaining every element, attribute, and class.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      ├── app.js               ← All JavaScript logic
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   THE JAVASCRIPT FILE — the brain of the frontend. Everything
+  #   the user interacts with is handled here: fetching data from
+  #   the backend, rendering video cards and search results,
+  #   managing the video player (play/pause, like, comment, etc.),
+  #   handling keyboard shortcuts and voice search, managing offline
+  #   download tracking via IndexedDB, and the infinite scroll
+  #   mechanism. See the file for exhaustive line-by-line comments
+  #   explaining every function, variable, event, and logic flow.
+  #   This is the LARGEST file in the project (~2500 lines).
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      └── style.css            ← All styles
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  #   THE STYLESHEET — defines the VISUAL APPEARANCE of everything.
+  #   Uses a dark theme with CSS custom properties (variables) for
+  #   consistent colors and sizes. Controls layout (flexbox, grid),
+  #   animations (loading spinners, toast slide-ups, mic pulse),
+  #   responsive design (breakpoints at 1100px, 960px, 760px, 500px),
+  #   and component-specific styles (video cards, sidebar, player,
+  #   shorts, comments, downloads, modals, toasts). See the file
+  #   for exhaustive CSS comments explaining every rule, property
+  #   value, and design decision.
+  #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================
+ 3. FEATURES
+====================================================================
+
+  Home Feed:
+    - YouTube trending videos (rotates through 10 countries)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # When you open the app, the home page fetches trending videos
+  # from YouTube's Data API. It rotates through 10 different country
+  # codes (US, GB, CA, AU, IN, JP, KR, BR, DE, FR) so you get a
+  # diverse mix of global trending content rather than just one
+  # country's feed. If the YouTube API quota is exceeded, it falls
+  # back to showing local seed data from db.json.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Category chips (Gaming, Music, Tech, News, etc.)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Below the top bar, a scrollable row of "chip" buttons lets you
+  # filter by category tags (Gaming, Music, Tech, News, Sports,
+  # Education, Comedy, Entertainment). Clicking a chip updates the
+  # video grid to show only videos with that tag. The "All" chip
+  # (default) shows everything without filtering.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Infinite scroll
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Instead of pagination (clicking "Next Page"), the app uses a
+  # technique called "infinite scroll." A hidden sentinel element
+  # at the bottom of the grid is watched by an IntersectionObserver.
+  # When you scroll close to the bottom and the sentinel becomes
+  # visible, the app automatically loads the next page of videos
+  # and appends them to the grid. This creates a seamless browsing
+  # experience like YouTube's actual website.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Falls back to YouTube search if trending quota is used
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # YouTube's API has a daily quota (usually 10,000 units). If the
+  # trending endpoint exceeds that quota, the app doesn't just show
+  # an error — it automatically performs a YouTube search with a
+  # generic query (like "trending videos") to get fresh content.
+  # If that also fails, it finally falls back to local seed data.
+  # This three-tier fallback ensures the user always sees content.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Search:
+    - Search YouTube videos
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # The search bar at the top of the page lets you type any query
+  # and search YouTube's vast video library. The query is sent to
+  # the backend which proxies it to the YouTube Data API. Results
+  # are returned as JSON and rendered as a vertical list of search
+  # results showing thumbnail, title, channel, views, and description.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Auto-detect YouTube URLs (opens video directly)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # If you paste a YouTube URL (e.g., https://youtube.com/watch?v=xyz
+  # or https://youtu.be/xyz) into the search bar, the app detects
+  # it automatically and SKIPS the search — instead it opens the
+  # video directly in the player. This is handled by the
+  # extractYouTubeId() function in app.js which uses regex to parse
+  # various YouTube URL formats.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Paste URL support
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Convenience feature: you can copy a YouTube URL and paste it
+  # directly into the search bar. The app detects it's a URL (not
+  # a text query) and opens the video immediately without requiring
+  # you to press Enter. This is implemented via an "input" event
+  # listener that checks for YouTube URL patterns on every keystroke.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Video Player:
+    - YouTube embed player
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # When you click a video card, the app switches to the player view
+  # and embeds a YouTube iframe player using the video's youtubeId.
+  # The player supports play/pause, seek, volume, fullscreen, and
+  # other standard YouTube embed controls. The player API (from the
+  # YouTube IFrame API) is used to control playback programmatically
+  # for features like keyboard shortcuts and auto-play.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Like / Dislike buttons
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Under the video player, two buttons let you like or dislike the
+  # current video. These toggle on/off (clicking again removes your
+  # like/dislike). Likes and dislikes are MUTUALLY EXCLUSIVE — liking
+  # a video automatically removes any existing dislike, and vice
+  # versa. The state is persisted to the backend (db.json) so your
+  # preferences survive page refreshes.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Subscribe button
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Each video shows a subscribe button that toggles between
+  # "Subscribe" (red) and "Subscribed" (gray). Subscriptions are
+  # channel-level — subscribing to a channel means you'll see their
+  # content prioritized. The state is stored in db.json and used by
+  # the personalization algorithm in the Shorts feed.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Comments section
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Below the video details, a comments section lets you read and
+  # post comments. Each comment shows the user's avatar (generated
+  # deterministically from their username), the comment text, a
+  # timestamp, and upvote/downvote buttons. Comments are fetched
+  # from the backend (which reads them from db.json) and rendered
+  # dynamically. You need to type something in the input box and
+  # click "Post" to add a new comment.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Up next suggestions
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # In the right column of the player view, a "Up Next" panel shows
+  # suggested videos. These are fetched from the backend's getUpNext()
+  # function which picks random videos (excluding the current one)
+  # from the database. Each suggestion is a mini card with thumbnail,
+  # title, channel, views, and age. Clicking one loads that video.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Audio-only mode
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # A toggle button (headphone icon) switches to audio-only mode.
+  # When activated, the YouTube embed player is hidden and replaced
+  # by an audio visualizer (CSS animated bars). The video continues
+  # playing in the background but only the audio is heard — useful
+  # for music or podcasts where you don't need the video. The
+  # visualizer bars animate in sync with a placeholder rhythm.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Downloads (via yt-dlp):
+    - Select video quality (240p, 144p, Audio only)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # When you click the download button on a video card, the app
+  # fetches available formats from the backend (which uses yt-dlp
+  # to list them). A modal pops up showing quality options: 240p
+  # (medium quality), 144p (low quality), or Audio only (m4a format).
+  # Each option shows the file size. You pick one and the download
+  # starts. The formats are determined by what yt-dlp reports as
+  # available for that specific video.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Downloads directly to browser
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Downloads are NOT saved to the server — the video stream is
+  # piped directly from yt-dlp through the backend to your browser
+  # as a downloadable file. This means the video never fully resides
+  # on the server. The download is triggered by creating a temporary
+  # <a> element in JavaScript, setting its href to the download URL,
+  # and programmatically clicking it.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Progress indicator
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # While a download is in progress, a visual indicator shows the
+  # status. The app tracks the download state and updates the UI
+  # accordingly (e.g., showing a spinner or progress bar). This is
+  # managed through IndexedDB which stores the download status for
+  # each video.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Download history (saves to IndexedDB)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Every time you download a video, the app saves a record in
+  # IndexedDB (the browser's built-in database). This record includes
+  # the video ID, title, channel, thumbnail, and download timestamp.
+  # This allows the "Downloads" view in the sidebar to show your
+  # complete download history even after closing and reopening the
+  # browser.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Downloads view in sidebar
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # The sidebar has a "Downloads" link that switches to a dedicated
+  # view showing all your previously downloaded videos. Each entry
+  # shows the thumbnail, title, channel, download date, and a play
+  # button. You can also remove entries from this view. The data
+  # comes exclusively from IndexedDB, not from the backend.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Shorts (temporarily disabled):
+    - Vertical scroll feed
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # A TikTok/YouTube Shorts style feed that scrolls vertically.
+  # Each "short" is a full-screen video card that fills the viewport.
+  # As you scroll down, new shorts load and old ones are recycled
+  # (only a few DOM elements are kept to avoid memory issues). This
+  # feature is currently DISABLED in the UI (the sidebar link exists
+  # but is hidden behind a "temporarily disabled" state).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Auto-play when visible
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Using IntersectionObserver, the shorts feed detects which video
+  # is currently visible in the viewport and automatically plays it.
+  # When you scroll past it, the video pauses. This creates the
+  # hands-free browsing experience popularized by TikTok and
+  # YouTube Shorts.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Personalized recommendations
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # The shorts feed attempts to personalize recommendations based
+  # on your watching habits. It tracks "watched terms" (tags from
+  # videos you've watched) in a Set and passes them to the backend.
+  # The backend uses these terms to filter and prioritize content
+  # that matches your interests (same tags). This is a simple form
+  # of content-based recommendation.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Infinite load
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Like the home feed, shorts use infinite loading. As you approach
+  # the end of loaded shorts, more are fetched from the backend and
+  # appended. A sentinel element at the bottom triggers the load
+  # via IntersectionObserver. Old shorts at the top are removed to
+  # keep the DOM manageable.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================
+ 4. API ENDPOINTS
+====================================================================
+
+  YouTube API:
+    GET  /api/youtube/trending?maxResults=24&region=US
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # PROXY TO YOUTUBE'S TRENDING ENDPOINT.
+  # This endpoint is called by the frontend to get trending videos.
+  # The backend takes the request, calls the YouTube Data API's
+  # "videos" endpoint with the "chart=mostPopular" parameter, and
+  # returns a simplified JSON response (title, channel, views,
+  # thumbnail, duration, etc.). The region parameter (e.g., US, GB,
+  # JP) determines which country's trending feed to fetch. If the
+  # YouTube API key is missing or quota is exceeded, the backend
+  # falls back to local database results.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    GET  /api/youtube/search?q=QUERY&maxResults=10
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # PROXY TO YOUTUBE'S SEARCH ENDPOINT.
+  # Takes a search query from the frontend and forwards it to the
+  # YouTube Data API's "search" endpoint. The response includes
+  # video IDs, which the backend then enriches with statistics
+  # (view counts, likes) by making a second API call. This two-step
+  # process is needed because YouTube's search endpoint doesn't
+  # return view counts directly. Results are returned as a simplified
+  # array of video objects matching the app's internal format.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    GET  /api/youtube/formats/:videoId
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # DOWNLOAD FORMATS LISTER.
+  # When the user clicks the download button, this endpoint is called
+  # to get available formats for the video. The backend runs
+  # "yt-dlp --dump-json <videoId>" which outputs detailed format
+  # information as JSON. The endpoint filters the formats to show
+  # only practical options: 240p (mp4), 144p (mp4), and audio-only
+  # (m4a). For each format, it returns the format_id, quality label,
+  # file extension, and estimated file size.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    GET  /api/youtube/download/:videoId?format=FORMAT_ID&title=TITLE&size=SIZE
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # ACTUAL VIDEO DOWNLOAD.
+  # This endpoint streams the video file to the browser. It spawns
+  # yt-dlp as a child process with the specified format_id and pipes
+  # the output directly to the HTTP response. Key implementation
+  # details: the response uses "Transfer-Encoding: chunked" for
+  # streaming, a 5-minute timeout prevents hanging, and concurrent
+  # fragment downloading is enabled for speed. The Content-Disposition
+  # header tells the browser to treat it as a file download with
+  # the video's title as the filename.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Local API:
+    GET  /api/videos?tag=TAG&page=1&limit=12
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # LIST VIDEOS FROM LOCAL DATABASE.
+  # Returns paginated videos from db.json. Supports filtering by
+  # tag (e.g., "?tag=Music" returns only music videos). The response
+  # includes pagination metadata (page, limit, total, totalPages).
+  # Videos are shuffled using Fisher-Yates shuffle for variety.
+  # Each video object is "decorated" with user-specific state (is
+  # the video liked, disliked, saved, subscribed by the current user).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    GET  /api/videos/:id
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # GET SINGLE VIDEO DETAILS.
+  # Returns the full details of a specific video by its database ID.
+  # Includes all fields (title, channel, description, tags, comments,
+  # etc.) plus user decoration (liked/disliked/saved/subscribed
+  # status for the current user). Used when opening a video in the
+  # player to populate the video info panel.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    GET  /api/videos/:id/upnext
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # GET "UP NEXT" SUGGESTIONS.
+  # Returns an array of random videos from the database, excluding
+  # the current video (by ID). Used to populate the "Up Next" panel
+  # in the player view. These are randomly selected, not algorithmically
+  # related to the current video (no recommendation engine).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    POST /api/comments
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # ADD A NEW COMMENT.
+  # Accepts a JSON body with videoId, username, and text. Creates
+  # a comment object with a unique timestamp-based ID and adds it
+  # to the video's comments array in db.json. Returns the updated
+  # comments list for the video. Comments are stored in memory and
+  # persisted to disk via the db.js save() function.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    POST /api/like
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # TOGGLE LIKE ON A VIDEO.
+  # Accepts a JSON body with videoId. Toggles the "liked" state for
+  # the video. If the video was already liked, the like is removed.
+  # If the video was disliked, the dislike is REMOVED first (mutual
+  # exclusion). Returns the updated state (liked status and counts).
+  # Internally calls db.toggleLike() which modifies the state object.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    POST /api/dislike
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # TOGGLE DISLIKE ON A VIDEO.
+  # Same as /api/like but for dislikes. Accepts videoId in the JSON
+  # body. Toggles the "disliked" state. Mutual exclusion: if the
+  # video was liked, the like is removed first. Returns updated state
+  # including the dislike status and current counts.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    POST /api/subscribe
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # TOGGLE SUBSCRIPTION TO A CHANNEL.
+  # Accepts a JSON body with channel name. Toggles whether the user
+  # is subscribed to the given channel. Channels are identified by
+  # name (string). Returns the new subscription status (boolean) and
+  # the current subscription count for that channel.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    POST /api/save
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # TOGGLE SAVE (BOOKMARK) A VIDEO.
+  # Accepts a JSON body with videoId. Toggles whether the video is
+  # saved/bookmarked by the user. Saved videos can be viewed later
+  # (though there's no dedicated "Saved" view in the sidebar yet).
+  # Returns the updated saved status and total save count.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================
+ 5. ENVIRONMENT VARIABLES (backend/.env)
+====================================================================
+
+  YOUTUBE_API_KEY=your_key_here
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # THE YOUTUBE DATA API KEY — the most important configuration.
+  # Without this, the following features WON'T work:
+  #   - Trending videos from YouTube (falls back to local data)
+  #   - YouTube search (only local search works)
+  # To get a key:
+  #   1. Go to https://console.cloud.google.com/apis/library/youtube.googleapis.com
+  #   2. Create a new project (or select existing)
+  #   3. Enable the YouTube Data API v3
+  #   4. Create credentials → API Key
+  #   5. Copy the key and paste it here
+  # The free tier gives you 10,000 quota units per day. A typical
+  # search costs 100 units, trending list costs 1-3 units per video.
+  # You can restrict the key to specific IP addresses for security.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    Required for search & trending.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Without the API key, the search bar will still work but it will
+  # only search the local database (db.json), not YouTube. Similarly,
+  # the trending feed will show locally stored videos instead of
+  # real YouTube trending content. The app gracefully handles the
+  # missing key through fallback mechanisms.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    Get free key: https://console.cloud.google.com/apis/library/youtube.googleapis.com
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Direct link to the Google Cloud Console page where you can enable
+  # the YouTube Data API v3 and create an API key. The process is
+  # free but requires a Google account. You may need to set up billing
+  # (credit card required) but the free tier is generous enough for
+  # personal/small-scale use.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  PORT=3000
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # THE PORT NUMBER the server listens on. Default is 3000. You can
+  # change it to any unused port (e.g., 8080, 5000, 9000). If you
+  # change this, remember to update the URL you type in the browser.
+  # You can also override this at runtime: "PORT=8080 ./start.sh"
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    Server port (default: 3000)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Standard convention for development servers. If you're running
+  # multiple projects, you might change this to avoid collisions.
+  # Make sure the port isn't blocked by a firewall if accessing
+  # from another device on your network.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  YT_DLP_PATH=/path/to/yt-dlp
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # CUSTOM PATH to the yt-dlp binary. If you installed yt-dlp in a
+  # non-default location (e.g., /opt/yt-dlp or a custom homebrew
+  # directory), set this variable so the backend can find it. If
+  # not set, the server looks in ~/.local/bin/yt-dlp (the default
+  # location where start.sh downloads it).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    Custom yt-dlp binary path (auto-detected if not set)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # You generally don't need to set this — start.sh handles the
+  # download automatically. Only set this if you have a specific
+  # reason to use a different yt-dlp binary (e.g., a newer version
+  # with different features, or a system-wide installation).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================
+ 6. DEPENDENCIES
+====================================================================
+
+  Required:
+    - Node.js v18+
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # NODE.JS RUNTIME — the JavaScript engine that runs the backend.
+  # Version 18 or higher is required because the code uses modern
+  # JavaScript features (optional chaining, nullish coalescing,
+  # global fetch, etc.). You can check your version with "node -v".
+  # Install from https://nodejs.org/ or via your package manager
+  # (apt, brew, choco, etc.).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - npm
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # NODE PACKAGE MANAGER — comes bundled with Node.js. Used to
+  # install all third-party packages (express, axios, etc.).
+  # You can check your version with "npm -v". If you have Node.js
+  # installed, you should have npm automatically.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - yt-dlp (auto-installed by start.sh)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # YOUTUBE DOWNLOADER — a command-line tool written in Python that
+  # can extract video/audio streams from YouTube and many other sites.
+  # It's the core of the download feature. start.sh automatically
+  # downloads it from GitHub to ~/.local/bin/yt-dlp. The backend
+  # spawns yt-dlp as a child process to list formats and download
+  # videos. Requires Python 3 for some JavaScript runtime features.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Python 3 (for yt-dlp JS runtimes)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Some YouTube videos use JavaScript-based encryption or signature
+  # deciphering. yt-dlp needs a JavaScript runtime to process these.
+  # It can use Python's built-in JavaScript interpreter (via the
+  # "js2py" package) or an external runtime like Node.js. Python 3
+  # is recommended as it comes pre-installed on most systems.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Node packages (backend/package.json):
+    - express         Web server
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # EXPRESS.JS — the most popular Node.js web framework. It handles:
+  #   - Routing (matching URLs to handler functions)
+  #   - Middleware (JSON parsing, CORS, static file serving)
+  #   - Request/response handling
+  # Almost every Node.js web application uses Express. It's minimal,
+  # fast, and well-documented. Version 4.x is used here.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - axios           HTTP requests (YouTube API)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # AXIOS — promise-based HTTP client for Node.js and the browser.
+  # The backend uses axios to make requests to the YouTube Data API.
+  # It handles JSON parsing automatically, supports request/response
+  # interceptors, and has a clean promise-based API. Alternative to
+  # Node.js built-in "https" module which is more verbose.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - dotenv          Environment variables
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # DOTENV — loads environment variables from a .env file into
+  # process.env. This is how the backend reads YOUTUBE_API_KEY and
+  # PORT without hardcoding them in source code. Best practice for
+  # managing configuration and secrets in Node.js projects.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - bcryptjs        Password hashing
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # BCRYPTJS — a JavaScript implementation of the bcrypt password
+  # hashing algorithm. Used for securely storing user passwords
+  # (hashed, not plaintext). Note: the current app doesn't have a
+  # login/registration system, so this dependency is present but
+  # not actively used. It's included for future authentication.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - jsonwebtoken    Auth tokens
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # JSONWEBTOKEN (JWT) — creates and verifies JSON Web Tokens for
+  # authentication. Like bcryptjs, this is included for future use
+  # when user authentication is implemented. JWTs allow stateless
+  # authentication where the server doesn't need to store session
+  # data — the token itself contains the user's identity.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - @distube/ytdl-core  YouTube download (fallback)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # YTDL-CORE (Distube fork) — a Node.js library for extracting
+  # downloadable video/audio URLs from YouTube. Serves as a FALLBACK
+  # when yt-dlp is not available or fails. Pure JavaScript solution
+  # (no external dependencies like Python). Slower than yt-dlp but
+  # works without any external tools installed.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================
+ 7. DEPLOYMENT
+====================================================================
+
+  Oracle Cloud Free Tier (recommended):
+    1. Create VM (Ubuntu 22.04, Ampere A1.Flex)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # ORACLE CLOUD FREE TIER — offers a generous free tier including
+  # an Ampere A1 instance with up to 4 ARM cores and 24GB RAM.
+  # Ubuntu 22.04 LTS is recommended because it's stable, well-
+  # supported, and has all required packages in its repositories.
+  # You can create a free account at cloud.oracle.com with no
+  # upfront costs (though a credit card is required for verification).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    2. Install: nodejs, git, python3, ffmpeg
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Once your VM is created, SSH into it and install the prerequisites:
+  #   sudo apt update && sudo apt install -y nodejs git python3 ffmpeg
+  # Node.js runs the server. Git clones the project. Python 3 is
+  # needed by yt-dlp. FFmpeg processes/convert video files (some
+  # yt-dlp features require it for post-processing).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    3. Install yt-dlp to /usr/local/bin/
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Download yt-dlp system-wide so all users can use it:
+  #   sudo curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp
+  #   sudo chmod +x /usr/local/bin/yt-dlp
+  # System-wide installation means start.sh doesn't need to download
+  # it again and the YT_DLP_PATH env var points to /usr/local/bin/yt-dlp.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    4. Clone project, cd backend && npm install
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Get the code:
+  #   git clone <your-repo-url> yt-fullstack
+  #   cd yt-fullstack/backend
+  #   npm install
+  # This downloads the project and installs all npm dependencies.
+  # If you're deploying from a private repo, you'll need to set up
+  # SSH keys or use a personal access token for authentication.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5. Set YOUTUBE_API_KEY in .env
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Create or edit backend/.env:
+  #   echo 'YOUTUBE_API_KEY=your_actual_key_here' > backend/.env
+  # This is REQUIRED for search and trending to work on the deployed
+  # instance. Without it, the app will only show local seed data.
+  # Make sure the key is not restricted to your home IP if deploying
+  # — use "None" (no restriction) or restrict to the VM's IP.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6. Open firewall port 3000
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Oracle Cloud's firewall blocks inbound traffic by default.
+  # You need to add an ingress rule in the Oracle Cloud Console:
+  #   Networking → Virtual Cloud Networks → Your VCN → Security Lists
+  #   → Add Ingress Rule: Source 0.0.0.0/0, Protocol TCP, Port 3000
+  # This allows anyone on the internet to access your YTube instance.
+  # For security, consider using a non-standard port or adding
+  # authentication with a reverse proxy (like nginx + basic auth).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7. Run with PM2: pm2 start server.js --name ytube
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # PM2 is a process manager for Node.js that keeps your server
+  # running even after you close the terminal. It automatically
+  # restarts the server if it crashes, and can start on system boot.
+  # Installation: "npm install -g pm2"
+  # Then: "pm2 start server.js --name ytube"
+  # Other useful commands: pm2 status, pm2 logs, pm2 stop ytube,
+  # pm2 restart ytube, pm2 startup (for auto-start on boot).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  Other free hosts:
+    - Render (render.com)     — Node.js + yt-dlp possible via Docker
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # RENDER — a cloud platform with a free tier for web services.
+  # Node.js apps can be deployed directly from GitHub. However, yt-dlp
+  # needs to be included in the deployment (via a Dockerfile or a
+  # build script that downloads it). Render's free tier has some
+  # limitations (sleeps after inactivity, limited bandwidth).
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Fly.io (fly.io)          — Free tier with small limits
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # FLY.IO — runs your app on "Fly Machines" close to users worldwide.
+  # Free tier includes up to 3 shared-CPU VMs with 256MB RAM each.
+  # Deployment uses a Dockerfile or a buildpacks. They have a global
+  # anycast network for low latency. Good for learning/hobby projects.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    - Railway (railway.app)   — $5 credit, easy deploy
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # RAILWAY — a deployment platform with a focus on developer experience.
+  # Offers $5 of free credit (no time limit). Deployment is as simple
+  # as connecting your GitHub repo and clicking "Deploy". Supports
+  # Node.js natively. The $5 credit usually lasts for several months
+  # on low-traffic projects. Very easy to set up and configure.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================
+ 8. KEYBOARD SHORTCUTS
+====================================================================
+
+  /    — Focus search
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Press the "/" key to instantly focus the search input bar at the
+  # top of the page. This is a common convention in web apps (GitHub,
+  # YouTube, etc.) — it lets you start typing a search without
+  # reaching for the mouse. Implemented via a window keydown listener
+  # in app.js that checks for the "/" key and calls searchInput.focus().
+  # The "/" character does NOT appear in the search bar — the event
+  # is intercepted before it reaches the input field.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Esc  — Back / Exit shorts
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Press Escape to go back to the previous view. If you're in the
+  # player view, it returns you to the home/previous view. If shorts
+  # were active, it exits shorts mode. Implemented in the global
+  # keydown listener in app.js. Also closes the download quality
+  # modal if it's open.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  k    — Play/Pause (in player view)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Press "k" to toggle play/pause of the YouTube embed player.
+  # Uses the YouTube IFrame Player API (player.playVideo() and
+  # player.pauseVideo()). This matches YouTube's actual keyboard
+  # shortcut convention. Only works when the player view is active
+  # and the embed has finished loading.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  l    — Like video
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Press "l" to toggle the like button on the current video.
+  # Triggers the same function as clicking the like button in the UI.
+  # Sends a POST request to /api/like and updates the button state.
+  # Only works in the player view when a video is loaded.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  s    — Shorts (temporarily disabled)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Press "s" to open the shorts feed. Currently disabled — the
+  # shortcut handler ignores this key because the shorts feature
+  # is not active in the current build.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  d    — Downloads view
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Press "d" to switch to the Downloads view. Shows all videos you
+  # have previously downloaded (stored in IndexedDB). Same as
+  # clicking "Downloads" in the sidebar.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================
+ 9. TROUBLESHOOTING
+====================================================================
+
+  "Server already in use" — run: kill $(lsof -ti:3000)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # If you get an "EADDRINUSE" error when starting the server, it
+  # means another process is already using port 3000. This command
+  # finds the process ID (PID) of whatever is using port 3000 and
+  # kills it. "lsof -ti:3000" lists the PID, and the kill command
+  # terminates it. Always check that you're not killing something
+  # important! start.sh does this automatically, but you can run
+  # it manually if needed.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  "YouTube API quota exceeded" — wait or get a new API key
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # YouTube's free API has a 10,000 unit/day quota. If you exceed it,
+  # the app falls back to local data. Solutions: (1) wait until the
+  # quota resets (midnight Pacific time), (2) create multiple API
+  # keys and rotate them, (3) enable billing for higher quotas
+  # (costs money but gives 1,000,000+ units/day). The app handles
+  # this gracefully with automatic fallback to local data.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  "yt-dlp not found" — run: ./start.sh (auto-installs it)
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # yt-dlp is REQUIRED for the download feature. If missing, downloads
+  # won't work. Running start.sh automatically downloads yt-dlp to
+  # ~/.local/bin/yt-dlp. If you installed it elsewhere, set YT_DLP_PATH
+  # in backend/.env to point to your custom location. Without yt-dlp,
+  # all other features (browsing, playing, searching) still work fine.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  "Blank page" — check terminal for errors, ensure backend started
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # A blank white page usually means the backend isn't running or is
+  # crashing on startup. Check the terminal where you ran start.sh
+  # for error messages. Common causes: missing dependencies (run
+  # "cd backend && npm install"), port already in use (see above),
+  # or syntax errors in server.js/db.js. Also check your browser's
+  # developer console (F12) for JavaScript errors in app.js.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  "Search not working" — add YOUTUBE_API_KEY to backend/.env
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  # Search requires a YouTube Data API key. If you haven't set
+  # YOUTUBE_API_KEY in backend/.env, the search will only look
+  # through the local database (limited results). To get YouTube
+  # search working: (1) get a free API key from Google Cloud Console,
+  # (2) add it to backend/.env as YOUTUBE_API_KEY=your_key, (3)
+  # restart the server. Local database search still works without it.
+  # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+====================================================================

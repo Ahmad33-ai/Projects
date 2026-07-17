@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Start YTube
+Comment=Launch YTube server
+Exec=bash -c "cd /home/muhammad-ahmad/Desktop/yt-fullstack && ./start.sh"
+Terminal=true
+Icon=utilities-terminal

@@ -1,0 +1,70 @@
+YouTube Clone Project Notes
+============================
+Location: /home/muhammad-ahmad/Desktop/yt-fullstack
+Last worked: 20 Jun 2026
+
+RUNNING THE PROJECT
+-------------------
+cd backend && npm start    # starts on http://localhost:3000
+npm run dev                # auto-restart on file changes (--watch)
+Delete backend/db.json to reset all data to seed defaults.
+
+PROJECT STRUCTURE
+-----------------
+yt-fullstack/
+├── frontend/          (served as static files by backend)
+│   ├── index.html     — page structure (sidebar, modals, views)
+│   ├── style.css      — YouTube dark theme, responsive
+│   └── app.js         — all client logic (SPA routing, API calls, UI)
+├── backend/
+│   ├── server.js      — Express server + REST API endpoints
+│   ├── db.js          — JSON-file persistence layer (load/save/query/mutate)
+│   ├── data/seed.js   — video catalog (16 videos) + comment pool
+│   ├── db.json        — generated on first boot (live mutable state)
+│   └── .env           — YOUTUBE_API_KEY for real YouTube proxy/search
+└── yt-clone-notes.txt — this file
+
+WHAT IT DOES
+-------------
+A YouTube-style clone with vanilla HTML/CSS/JS frontend + Express backend.
+Features: video grid, search, filter by tags/chips, video player page,
+  likes/dislikes/saves, comments, subscriptions, shorts browsing,
+  yt-dlp video download, YouTube API proxy (search/trending/resolve).
+
+RECENT CHANGES (20 June 2026)
+------------------------------
+1. Removed YouTube Premium & YouTube Studio from sidebar
+2. Removed login system (auth modal, signup/login/logout) + user avatar button
+3. Removed Subscriptions section (channel list) from sidebar
+4. Fixed page refresh on video player: now uses ?v=id in URL so refreshing
+   stays on the video page (history.pushState + popstate listener)
+5. Kept per-video subscribe button (backend route restored)
+
+API ENDPOINTS (all at http://localhost:3000)
+---------------------------------------------
+GET  /api/videos?tag=Tagname         — list videos, optional tag filter
+GET  /api/videos/search?q=query      — search videos
+GET  /api/videos/:id                  — full video detail + comments + status
+GET  /api/videos/:id/upnext           — other videos for sidebar
+POST /api/videos/:id/like             — toggle like
+POST /api/videos/:id/dislike          — toggle dislike
+POST /api/videos/:id/save             — toggle save
+POST /api/videos/:id/comments         — add comment { text: "..." }
+POST /api/videos/:id/comments/:cid/vote — toggle comment like
+POST /api/channels/:channel/subscribe — toggle channel subscription
+GET  /api/youtube/resolve?url=...     — resolve YouTube URL (needs API key)
+GET  /api/youtube/search?q=...        — search real YouTube (needs API key)
+GET  /api/youtube/trending            — trending videos (needs API key)
+GET  /api/youtube/formats/:id         — list downloadable formats (yt-dlp)
+GET  /api/youtube/download/:id        — download video (yt-dlp)
+
+KNOWN THINGS TO IMPROVE
+-------------------------
+- App uses a single "guest" user in db.json — likes/saves are shared.
+- Real multi-user auth was removed (was using bcrypt + JWT). To add back:
+  see the commented-out auth routes pattern in server.js.
+- No DB — just JSON file. Writes to db.json on every mutation.
+- Search is local (title/channel/tags/desc) unless YOUTUBE_API_KEY is set.
+- yt-dlp must be installed for download features.
+- The player-script.js files in backend/ are stale YouTube scraping artifacts.
+- No test suite.

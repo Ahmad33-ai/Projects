@@ -1,0 +1,689 @@
+<!-- ============================================================
+     index.html — YTube Main HTML File
+     ============================================================
+     This is the ENTRY POINT of the entire application.
+     When a user visits http://localhost:3000, this is the file
+     that the server sends to their browser.
+
+     This file defines the STRUCTURE (the skeleton) of the page:
+     - The top bar with logo, search, and buttons
+     - The sidebar with navigation links
+     - The main content area with different "views"
+     - The download quality modal popup
+
+     The STYLING is in style.css (linked below).
+     The BEHAVIOR/LOGIC is in app.js (linked at the bottom).
+
+     IMPORTANT: This is NOT a static page. JavaScript (app.js)
+     dynamically fills in video cards, search results, comments,
+     and player content. This HTML just provides the containers.
+     ============================================================ -->
+
+<!-- The DOCTYPE tells the browser: "This is an HTML5 document" -->
+<!DOCTYPE html>
+
+<!-- The <html> tag is the ROOT of the entire page.
+     lang="en" means the page is in English -->
+<html lang="en">
+<head>
+  <!--
+    The <head> section contains META INFORMATION about the page.
+    Nothing in <head> is visible on the screen — it's all
+    instructions for the browser, search engines, and social media.
+  -->
+
+  <!--
+    <meta charset="UTF-8">
+    This tells the browser to use UTF-8 character encoding.
+    UTF-8 supports every character from every language in the world
+    (English, Arabic, Chinese, emojis, etc.). Without this, special
+    characters might show up as gibberish.
+  -->
+  <meta charset="UTF-8" />
+
+  <!--
+    <meta name="viewport">
+    This makes the page work on mobile phones.
+    "width=device-width" means: treat the screen width as the actual
+    device width (don't zoom out).
+    "initial-scale=1.0" means: don't zoom in or out initially.
+    Without this, mobile browsers would show the page zoomed out.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!--
+    <title> — This text appears in the browser tab.
+    It's also used by search engines (Google) as the page title.
+    "YTube" is the name of our app.
+  -->
+  <title>YTube</title>
+
+  <!--
+    <link rel="stylesheet"> — This CONNECTS our CSS file.
+    The browser will download style.css and apply all the visual
+    rules defined there (colors, fonts, layout, animations).
+    Without this, the page would be plain black-and-white text.
+  -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!--
+    FAVICON — The tiny icon shown in the browser tab.
+    We use an inline SVG image (no separate file needed).
+    The SVG draws:
+    - A red rounded rectangle (background)
+    - A white triangle (play button symbol)
+    This creates a mini YouTube-like logo for the tab.
+  -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%23ff0000'/><polygon points='9,7 17,12 9,17' fill='white'/></svg>" />
+</head>
+
+<!--
+  <body> — Everything VISIBLE on the page goes here.
+  The body contains all the UI elements that the user can see
+  and interact with.
+-->
+<body>
+
+  <!-- ==========================================================
+       TOP HEADER BAR (fixed at the top of the screen)
+       ==========================================================
+       This is the dark bar at the very top of the page.
+       It NEVER moves — even when you scroll down, it stays put
+       because it has CSS property "position: fixed".
+
+       Contains:
+       - Left: hamburger menu button + YouTube logo
+       - Center: search input + voice search button
+       - Right: create video, notifications, user avatar
+  -->
+  <header class="yt-top">
+
+    <!-- LEFT SECTION: hamburger + logo -->
+    <div class="yt-top-left">
+
+      <!--
+        HAMBURGER BUTTON (three horizontal lines)
+        id="sidebarToggle" — JavaScript uses this ID to know
+        which button to listen to for toggling the sidebar.
+        aria-label="Toggle sidebar" — Screen readers (for blind
+        users) will read this text aloud.
+        The SVG draws three rectangles (lines) stacked vertically.
+        Clicking this opens/closes the sidebar menu.
+      -->
+      <button class="yt-hamburger" id="sidebarToggle" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24">
+          <!-- Three horizontal lines = hamburger icon -->
+          <rect x="3" y="6" width="18" height="2"/>
+          <rect x="3" y="11" width="18" height="2"/>
+          <rect x="3" y="16" width="18" height="2"/>
+        </svg>
+      </button>
+
+      <!--
+        LOGO — Clicking this takes you back to the Home view.
+        id="logoLink" — JavaScript uses this to know when user
+        clicks the logo (to go home).
+        The logo has two parts:
+        1. An icon (rounded rect with sky-blue play triangle)
+        2. "YTube" text with a red→blue→green gradient
+      -->
+      <a class="yt-logo" href="#" id="logoLink">
+        <!-- Logo icon SVG -->
+        <div class="yt-logo-icon">
+          <svg viewBox="0 0 14 14">
+            <!-- Play triangle (sky blue) -->
+            <polygon points="5,2 12,7 5,12" fill="#87CEEB"/>
+          </svg>
+        </div>
+        <!-- Logo text (styled with gradient in CSS) -->
+        <span class="yt-logo-text">YTube</span>
+      </a>
+    </div>
+
+    <!-- CENTER SECTION: search bar -->
+    <div class="yt-search-wrap">
+      <!-- The search bar container (input + clear + submit) -->
+      <div class="yt-search">
+
+        <!--
+          SEARCH INPUT FIELD
+          type="text" — a plain text input box
+          placeholder="Search YTube" — gray hint text inside the box
+          id="searchInput" — JavaScript reads this to get search text
+          autocomplete="off" — don't show previous searches
+        -->
+        <input class="yt-search-input" type="text" placeholder="Search YTube" id="searchInput" autocomplete="off" />
+
+        <!--
+          CLEAR BUTTON (✕)
+          Hidden by default (style="display:none").
+          JavaScript shows it when the user types something.
+          Clicking it clears the search input.
+        -->
+        <button class="yt-search-clear" id="searchClear" aria-label="Clear" style="display:none">✕</button>
+
+        <!--
+          SEARCH BUTTON (magnifying glass)
+          id="searchBtn" — JavaScript listens for clicks here
+          to trigger a search. The SVG draws a magnifying glass.
+        -->
+        <button class="yt-search-btn" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24">
+            <!-- Magnifying glass icon path -->
+            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!--
+        VOICE SEARCH BUTTON (microphone)
+        Uses the Web Speech API (SpeechRecognition) to listen
+        to the user's voice and type what they said into search.
+      -->
+      <button class="yt-mic" aria-label="Search by voice">
+        <svg viewBox="0 0 24 24">
+          <!-- Microphone icon path -->
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- RIGHT SECTION: create video, notifications, avatar -->
+    <div class="yt-top-right">
+
+      <!--
+        CREATE VIDEO BUTTON (camera with +)
+        Shows a toast saying "Feature coming soon" when clicked.
+      -->
+      <button class="yt-icon-btn" aria-label="Create video">
+        <svg viewBox="0 0 24 24">
+          <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+        </svg>
+      </button>
+
+      <!--
+        NOTIFICATIONS BUTTON (bell icon)
+        Has a small red dot (.notif-dot) to indicate new notifications.
+      -->
+      <button class="yt-icon-btn notif-btn" aria-label="Notifications">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+        </svg>
+        <!-- Red notification dot indicator -->
+        <span class="notif-dot"></span>
+      </button>
+    </div>
+  </header>
+
+  <!--
+    MAIN BODY LAYOUT
+    This div contains the SIDEBAR (left) and MAIN CONTENT (right).
+    CSS flexbox arranges them side by side.
+  -->
+  <div class="yt-body">
+
+    <!-- ==========================================================
+         LEFT SIDEBAR — navigation menu
+         ==========================================================
+         Contains links to different sections of the app.
+         Some links use data-view (switches views in JavaScript).
+         Other links (Explore section) filter the home grid by tag.
+         The sidebar can be COLLAPSED to icon-only mode on desktop,
+         or hidden on mobile (shown as an overlay when hamburger is tapped).
+    -->
+    <nav class="yt-sidebar" id="sidebar">
+
+      <!-- HOME link — always visible, goes to main feed -->
+      <a class="yt-sidebar-item active" href="#" data-view="home">
+        <!-- House icon -->
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </a>
+
+      <!--
+        SHORTS link — currently hidden (display:none).
+        This was planned for a vertical short-form video feed
+        similar to YouTube Shorts. The data-view="shorts" would
+        trigger the shorts view in JavaScript.
+      -->
+      <a class="yt-sidebar-item" href="#" data-view="shorts">
+        <svg viewBox="0 0 24 24"><path d="M10 8v8l6-4-6-4zm11-5H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+        <span>Shorts</span>
+      </a>
+
+      <!-- SUBSCRIPTIONS link -->
+      <a class="yt-sidebar-item" href="#" data-view="subscriptions">
+        <svg viewBox="0 0 24 24"><path d="M10 3H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1zm10 0h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1zm-10 10H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1zm10 0h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1z"/></svg>
+        <span>Subscriptions</span>
+      </a>
+
+      <!-- Horizontal divider line -->
+      <hr class="yt-divider" />
+
+      <!-- Section label -->
+      <div class="yt-section-label">You</div>
+
+      <!-- "Your channel" link (not yet functional) -->
+      <a class="yt-sidebar-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+        <span>Your channel</span>
+      </a>
+
+      <!-- HISTORY link -->
+      <a class="yt-sidebar-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        <span>History</span>
+      </a>
+
+      <!-- PLAYLISTS link -->
+      <a class="yt-sidebar-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M22 13h-4v4h-2v-4h-4v-2h4V7h2v4h4v2zm-8-6H2v2h12V7zM2 11h8v2H2v-2zm0 4h8v2H2v-2z"/></svg>
+        <span>Playlists</span>
+      </a>
+
+      <!-- DOWNLOADS link — goes to the saved videos library -->
+      <a class="yt-sidebar-item" href="#" data-view="downloads">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        <span>Downloads</span>
+      </a>
+
+      <!-- Divider + Explore section -->
+      <hr class="yt-divider" />
+      <div class="yt-section-label">Explore</div>
+
+      <!--
+        EXPLORE ITEMS — These do NOT have data-view attributes.
+        Instead, JavaScript reads the <span> text content and
+        uses it as a tag to filter the home grid.
+        Clicking "Music" selects the "Music" chip and shows
+        only music videos.
+      -->
+      <a class="yt-sidebar-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+        <span>Music</span>
+      </a>
+      <a class="yt-sidebar-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M15 7.5V2H9v5.5l3 3 3-3zM7.5 9H2v6h5.5l3-3-3-3zM9 16.5V22h6v-5.5l-3-3-3 3zM16.5 9l-3 3 3 3H22V9h-5.5z"/></svg>
+        <span>Gaming</span>
+      </a>
+      <a class="yt-sidebar-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span>News</span>
+      </a>
+      <a class="yt-sidebar-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"/></svg>
+        <span>Sports</span>
+      </a>
+      <a class="yt-sidebar-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+        <span>Fashion</span>
+      </a>
+
+      <!-- SIDEBAR FOOTER — links and copyright -->
+      <hr class="yt-divider" />
+      <div class="sidebar-footer">
+        <div class="footer-links">
+          <a href="#">About</a> <a href="#">Press</a> <a href="#">Copyright</a><br/>
+          <a href="#">Contact us</a> <a href="#">Creators</a><br/>
+          <a href="#">Advertise</a> <a href="#">Developers</a>
+        </div>
+        <!-- Copyright notice with developer credit -->
+        <div class="footer-copy">© 2025 YTube · Developer: Muhammad Ahmad</div>
+      </div>
+    </nav>
+
+    <!-- ==========================================================
+         MAIN CONTENT AREA
+         ==========================================================
+         This is where all the DIFFERENT VIEWS are displayed.
+         Only ONE view is visible at a time (the one with class "active").
+         JavaScript (app.js) switches between them by toggling
+         the "active" class.
+
+         Views available:
+         - homeView: the main video grid with category chips
+         - shortsView: vertical short videos (hidden by default)
+         - downloadsView: saved video library
+         - searchView: YouTube search results
+         - playerView: full video player with info and comments
+    -->
+    <main class="yt-main" id="mainContent">
+
+      <!-- ==================== HOME VIEW ==================== -->
+      <div id="homeView" class="view active">
+        <!--
+          CATEGORY CHIPS BAR
+          These pill-shaped buttons filter the video grid by category.
+          data-tag tells JavaScript what to search/filter for.
+          The "All" chip is active by default.
+        -->
+        <div class="yt-chips" id="chipsBar">
+          <button class="yt-chip active" data-tag="All">All</button>
+          <button class="yt-chip" data-tag="Gaming">Gaming</button>
+          <button class="yt-chip" data-tag="Music">Music</button>
+          <button class="yt-chip" data-tag="Tech">Tech</button>
+          <button class="yt-chip" data-tag="News">News</button>
+          <button class="yt-chip" data-tag="Science">Science</button>
+          <button class="yt-chip" data-tag="Sports">Sports</button>
+          <button class="yt-chip" data-tag="Comedy">Comedy</button>
+          <button class="yt-chip" data-tag="Travel">Travel</button>
+          <button class="yt-chip" data-tag="Food">Food</button>
+          <button class="yt-chip" data-tag="Fitness">Fitness</button>
+          <button class="yt-chip yt-chip-shorts" data-tag="Shorts">Shorts</button>
+        </div>
+
+        <!--
+          VIDEO GRID — The main feed.
+          This div starts EMPTY. JavaScript fills it with video
+          card HTML by calling renderGrid('All') in app.js.
+          Each card shows: thumbnail, duration, title, channel, views.
+        -->
+        <div class="yt-grid" id="videoGrid"></div>
+      </div>
+
+      <!-- ==================== SHORTS VIEW ==================== -->
+      <div id="shortsView" class="view">
+        <div class="shorts-header">
+          <button class="shorts-back-btn" id="shortsBackBtn">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <h2><span class="shorts-icon">◆</span> Shorts</h2>
+        </div>
+        <!-- Shorts feed container — filled by JavaScript -->
+        <div class="shorts-feed" id="shortsFeed"></div>
+        <!-- Loading indicator for infinite scroll in shorts -->
+        <div class="shorts-loading" id="shortsLoading">Loading more shorts...</div>
+      </div>
+
+      <!-- ==================== DOWNLOADS VIEW ==================== -->
+      <div id="downloadsView" class="view">
+        <div class="downloads-header">
+          <h2>⬇ Downloads</h2>
+          <!-- Button to clear all downloaded/saved videos -->
+          <button class="downloads-clear-btn" id="clearDownloadsBtn">Clear All</button>
+        </div>
+        <!-- Info text showing count of downloaded videos -->
+        <div class="downloads-info" id="downloadsInfo"></div>
+        <!-- Grid of download cards — filled by JavaScript -->
+        <div class="downloads-grid" id="downloadsGrid"></div>
+      </div>
+
+      <!-- ==================== SEARCH RESULTS VIEW ==================== -->
+      <div id="searchView" class="view">
+        <div class="search-results-header">
+          <!-- Heading text set by JavaScript (e.g., "About 124 YouTube results for 'cats'") -->
+          <h2 id="searchHeading"></h2>
+        </div>
+        <!-- List of search results — filled by JavaScript -->
+        <div class="search-results-list" id="searchResultsList"></div>
+      </div>
+
+      <!-- ==================== VIDEO PLAYER VIEW ==================== -->
+      <div id="playerView" class="view">
+        <!--
+          BACK BUTTON — returns to the Home view.
+          Uses an SVG with a left-arrow path.
+        -->
+        <button class="yt-back-btn" id="backBtn">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          Back to Home
+        </button>
+
+        <!-- TWO-COLUMN LAYOUT: video + info (left), suggestions (right) -->
+        <div class="yt-player-layout">
+
+          <!-- LEFT COLUMN: video player + title + actions + description + comments -->
+          <div class="yt-player-left">
+
+            <!-- VIDEO PLAYER AREA (16:9 aspect ratio) -->
+            <div class="yt-video-wrap">
+              <div class="yt-video-placeholder" id="videoPlaceholder">
+                <!--
+                  VIDEO THUMBNAIL BACKGROUND
+                  Shows the video thumbnail with reduced opacity.
+                  JavaScript sets the background-image via the
+                  video's thumb URL when a video is opened.
+                -->
+                <div class="video-thumb-bg" id="videoThumbBg"></div>
+
+                <!--
+                  VIDEO EMBED CONTAINER
+                  When the user clicks play, JavaScript inserts a
+                  YouTube iframe here. The iframe plays the actual
+                  video from YouTube's servers.
+                -->
+                <div class="video-embed-container" id="videoEmbedContainer"></div>
+
+                <!--
+                  AUDIO VISUALIZER
+                  Shown in audio-only mode (when user toggles audio mode).
+                  Displays animated bars bouncing to the beat.
+                  Hidden by default (display:none).
+                -->
+                <div class="audio-visualizer" id="audioVisualizer" style="display:none">
+                  <!-- 12 animated bars that bounce up and down -->
+                  <div class="audio-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                  <!-- Audio info (title + channel) shown when audio-only mode is active -->
+                  <div class="audio-info">
+                    <div class="audio-title" id="audioTitle"></div>
+                    <div class="audio-channel" id="audioChannel"></div>
+                  </div>
+                </div>
+
+                <!--
+                  BIG PLAY BUTTON (centered over the thumbnail)
+                  Clicking this toggles video playback.
+                  The SVG draws a play triangle.
+                  When playing, JavaScript changes it to a pause icon.
+                -->
+                <button class="play-btn" id="playBtn" aria-label="Play">
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+
+                <!-- Duration overlay (e.g., "12:34") at bottom-right -->
+                <div class="video-overlay-info">
+                  <span class="video-overlay-duration" id="overlayDuration"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIDEO TITLE -->
+            <h1 class="yt-video-title" id="playerTitle"></h1>
+
+            <!-- CHANNEL INFO + ACTION BUTTONS ROW -->
+            <div class="yt-video-subrow">
+              <!-- Channel avatar + name + subscribe button -->
+              <div class="yt-channel-row">
+                <div class="yt-player-ch-avatar" id="playerChAvatar"></div>
+                <div class="yt-channel-info">
+                  <div class="ch-name" id="playerChName"></div>
+                  <div class="ch-subs" id="playerChSubs"></div>
+                </div>
+                <button class="yt-sub-btn" id="subBtn">Subscribe</button>
+              </div>
+
+              <!-- Action buttons row -->
+              <div class="yt-action-row">
+                <!-- Like/Dislike group (pill-shaped) -->
+                <div class="pill-group">
+                  <button class="action-pill like-pill" id="likeBtn">
+                    <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 9 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+                    <span id="likeCount">0</span>
+                  </button>
+                  <button class="action-pill dislike-pill" id="dislikeBtn" aria-label="Dislike">
+                    <svg viewBox="0 0 24 24"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+                  </button>
+                </div>
+                <!-- Share button -->
+                <button class="action-pill">
+                  <svg viewBox="0 0 24 24"><path d="M15 5.63 20.66 12 15 18.37V15h-1c-3.96 0-7.14 1-9.75 3.09 1.04-4.68 4.11-8.33 10.75-9V5.63M14 3v6C6.22 9.73 2.57 15.33 2 21c2.47-3.11 6.13-5 12-5v6l8-9-8-9z"/></svg>
+                  Share
+                </button>
+                <!-- Audio only mode toggle -->
+                <button class="action-pill" id="audioModeBtn">
+                  <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                  Audio
+                </button>
+                <!-- Download button -->
+                <button class="action-pill">
+                  <svg viewBox="0 0 24 24"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2z"/></svg>
+                  Download
+                </button>
+                <!-- Save to playlist -->
+                <button class="action-pill save-btn" id="saveBtn">
+                  <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+                  Save
+                </button>
+                <!-- More options (three dots) -->
+                <button class="action-pill">
+                  <svg viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                  More
+                </button>
+              </div>
+            </div>
+
+            <!-- VIDEO DESCRIPTION BOX (collapsible) -->
+            <div class="yt-desc-box" id="descBox">
+              <div class="desc-stats" id="playerStats"></div>
+              <div class="desc-text" id="playerDesc"></div>
+              <button class="desc-toggle" id="descToggle">Show more</button>
+            </div>
+
+            <!-- COMMENTS SECTION -->
+            <div class="yt-comments">
+              <div class="comments-header">
+                <h3 id="commentCount">Comments</h3>
+                <button class="sort-btn">
+                  <svg viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
+                  Sort by
+                </button>
+              </div>
+
+              <!-- Comment input box (appears below the header) -->
+              <div class="comment-input-row">
+                <!-- User's avatar (U for "User") -->
+                <div class="comment-self-avatar">U</div>
+                <div class="comment-input-wrap">
+                  <!-- Text input for writing a new comment -->
+                  <input type="text" class="comment-input" id="commentInput" placeholder="Add a comment..." />
+                  <!-- Cancel + Comment buttons (hidden until input is focused) -->
+                  <div class="comment-actions-row" id="commentActionsRow" style="display:none">
+                    <button class="comment-cancel-btn" id="commentCancel">Cancel</button>
+                    <button class="comment-submit-btn" id="commentSubmit">Comment</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Existing comments are injected here by JavaScript -->
+              <div id="commentsSection"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Up Next / suggested videos -->
+          <div class="yt-player-right">
+            <!-- Autoplay toggle switch -->
+            <div class="autoplay-bar">
+              <span>Autoplay</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="autoplayToggle" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <!-- Suggested videos list — filled by JavaScript -->
+            <div id="upNextList"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==========================================================
+       DOWNLOAD QUALITY MODAL (popup)
+       ==========================================================
+       This is a hidden overlay (display:none) that appears when
+       the user clicks "Download" on a video. It shows available
+       video qualities/formats to choose from.
+
+       The modal has:
+       - A semi-transparent dark overlay background
+       - A centered white/dark panel
+       - A title (video name)
+       - A list of quality options (injected by JavaScript)
+       - A close button (X)
+  -->
+  <div id="downloadModal" class="modal-overlay" style="display:none">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3>Download video</h3>
+        <button class="modal-close-btn" id="downloadModalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Video title shown at top of modal -->
+        <div class="modal-video-title" id="downloadModalTitle"></div>
+        <!-- Quality options are dynamically injected here -->
+        <div id="downloadQualityList">
+          <div class="modal-loading">Fetching available formats...</div>
+        </div>
+        <!-- Error message (hidden by default) -->
+        <div id="downloadModalError" class="modal-error" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       CHATBOT UI — floating chat button + panel
+       ========================================================== -->
+  <div id="chatbotWidget" class="chatbot-widget">
+    <!-- Floating chat button (circular, bottom-right) -->
+    <button class="chatbot-btn" id="chatbotBtn" aria-label="Open chat">
+      <svg viewBox="0 0 24 24" class="chatbot-icon">
+        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
+        <path d="M7 9h10v2H7zm0-3h10v2H7zm0 6h7v2H7z"/>
+      </svg>
+      <svg viewBox="0 0 24 24" class="chatbot-close-icon" style="display:none">
+        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+      </svg>
+    </button>
+
+    <!-- Chat panel -->
+    <div class="chatbot-panel" id="chatbotPanel">
+      <div class="chatbot-header">
+        <div class="chatbot-header-info">
+          <div class="chatbot-avatar">YT</div>
+          <div>
+            <div class="chatbot-title">YTube Assistant</div>
+            <div class="chatbot-status">Online</div>
+          </div>
+        </div>
+        <button class="chatbot-minimize-btn" id="chatbotMinimize" aria-label="Minimize">—</button>
+      </div>
+      <div class="chatbot-messages" id="chatbotMessages">
+        <div class="chatbot-message bot">
+          <div class="msg-avatar">YT</div>
+          <div class="msg-content">
+            <div class="msg-text">Hi! I'm your YTube assistant. I can help you find and play videos, or answer questions about the app. Try saying "play never gonna give you up" or ask "how to download".</div>
+          </div>
+        </div>
+      </div>
+      <div class="chatbot-input-row">
+        <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ask me anything..." autocomplete="off" />
+        <button class="chatbot-send-btn" id="chatbotSend" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    JAVASCRIPT FILE
+    This <script> tag loads app.js, which contains ALL the
+    application logic: fetching data, handling clicks, switching
+    views, playing videos, posting comments, etc.
+    "?v=2" is a cache-buster — if you update app.js, change the
+    version number so browsers download the new version instead
+    of using the old cached one.
+  -->
+  <script src="app.js?v=2"></script>
+</body>
+</html>
